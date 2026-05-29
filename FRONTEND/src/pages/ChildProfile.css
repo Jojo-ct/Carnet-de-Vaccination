@@ -1,0 +1,831 @@
+/* ==========================================================================
+   1. STRUCTURE ET BASE DE LA PAGE (LOOK APPLICATION DE BUREAU)
+   ========================================================================== */
+html, body {
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background-color: #f2f7f5; /* Fond vert médical très doux */
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: #0f172a;
+  box-sizing: border-box;
+}
+
+*, *:before, *:after {
+  box-sizing: border-box;
+}
+
+/* Variables de couleurs pour l'uniformité du projet */
+:root {
+  --brand-primary: #059669;    /* Émeraude */
+  --brand-dark: #065f46;       /* Vert forêt */
+  --brand-light: #e6f4ea;      /* Vert clair */
+  --brand-danger: #dc2626;     /* Rouge alerte */
+  --brand-danger-light: #fef2f2;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border-color: #d1eae1;
+}
+
+/* Container global implicite (si tu encapsules ton fragment dans une div globale) */
+.profile-container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 30px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+/* ==========================================================================
+   2. EN-TÊTE PREMIUM (HERO PROFILE)
+   ========================================================================== */
+.hero-profile {
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1px solid var(--border-color);
+  padding: 30px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.01);
+  width: 100%;
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 2px solid #f2f7f5;
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+}
+
+.profile-avatar {
+  width: 65px;
+  height: 65px;
+  background-color: var(--brand-light);
+  color: var(--brand-dark);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.profile-main-info {
+  flex: 1;
+  margin-left: 10px;
+}
+
+.profile-main-info h1 {
+  margin: 0 0 6px 0;
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--brand-dark);
+}
+
+.id-badge {
+  background-color: #f1f5f9;
+  color: #334155;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  border: 1px solid #e2e8f0;
+}
+
+.btn-print {
+  background-color: var(--brand-light);
+  color: var(--brand-dark);
+  border: 1px solid #a7f3d0;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+}
+
+.btn-print:hover {
+  background-color: #d1eae1;
+  border-color: var(--brand-primary);
+}
+
+/* Grille des métadonnées de l'enfant (Date nais, âge, sexe) */
+.profile-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.meta-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.meta-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+
+/* ==========================================================================
+   3. BOUTON D'ACTION PRINCIPAL (VACCINER)
+   ========================================================================== */
+.main-action-trigger {
+  width: 100%;
+}
+
+.btn-vaccinate-now {
+  width: 100%;
+  background-color: var(--brand-primary);
+  color: #ffffff;
+  border: none;
+  padding: 18px;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.15);
+  transition: background 0.2s;
+}
+
+.btn-vaccinate-now:hover {
+  background-color: var(--brand-dark);
+}
+
+
+/* ==========================================================================
+   4. CARD FILIATION & ADRESSE (RESPONSABLES LÉGAUX)
+   ========================================================================== */
+.premium-section-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1px solid var(--border-color);
+  padding: 24px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.01);
+}
+
+.premium-section-card h3 {
+  margin: 0 0 20px 0;
+  font-size: 1.15rem;
+  color: var(--brand-dark);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.parents-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.parent-box {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.parent-role {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--brand-primary);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.parent-name {
+  margin: 8px 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.parent-phone {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.parent-phone:hover {
+  color: var(--brand-primary);
+}
+
+.address-box {
+  border-top: 1px dashed #e2e8f0;
+  padding-top: 16px;
+}
+
+.address-value {
+  margin: 6px 0 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.address-value i {
+  color: var(--brand-primary);
+  margin-right: 4px;
+}
+
+
+/* ==========================================================================
+   5. SECTIONS DE DASHBOARD (ALERTES, TIMELINE, HISTORIQUE)
+   ========================================================================== */
+.dashboard-section {
+  margin-top: 10px;
+  width: 100%;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.section-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-header h2 i {
+  font-size: 1.15rem;
+}
+
+.text-danger {
+  color: var(--brand-danger);
+}
+
+.text-success {
+  color: var(--brand-primary);
+}
+
+.counter-danger {
+  background-color: var(--brand-danger-light);
+  color: var(--brand-danger);
+  border: 1px solid #fca5a5;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* Pile de cartes (Stack layout) */
+.cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.premium-card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.vaccine-details h3 {
+  margin: 0 0 4px 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.vaccine-details p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.dose-tag {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+}
+
+/* Couleurs dynamiques basées sur les classes transmises par ton objet */
+.premium-card.card-danger {
+  border-left: 5px solid var(--brand-danger);
+}
+
+.premium-card.card-success {
+  border-left: 5px solid var(--brand-primary);
+}
+
+.btn-action-primary {
+  background-color: var(--brand-dark);
+  color: #ffffff;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.15s;
+}
+
+.btn-action-primary:hover:not([disabled]) {
+  background-color: var(--brand-primary);
+}
+
+.card-meta-right {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.card-meta-right .badge-status-clean {
+  background-color: var(--brand-light);
+  color: var(--brand-dark);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.location-tag {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+
+/* ==========================================================================
+   6. LIGNE DU TEMPS VISUELLE (PREMIUM TIMELINE)
+   ========================================================================== */
+.premium-timeline {
+  position: relative;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+/* La ligne verticale grise */
+.premium-timeline::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 4px;
+  width: 2px;
+  background-color: #cbd5e1;
+}
+
+.timeline-item {
+  position: relative;
+  width: 100%;
+}
+
+/* Le petit point vert sur la ligne */
+.timeline-marker {
+  position: absolute;
+  left: -20px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--brand-primary);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 2px var(--brand-primary);
+}
+
+.timeline-content {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 20px;
+  width: 100%;
+}
+
+.timeline-time {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--brand-primary);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.timeline-title {
+  margin: 0 0 4px 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.timeline-desc {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+
+/* ==========================================================================
+   7. GESTION DE L'IMPRESSION PRO (CSS @MEDIA PRINT)
+   ========================================================================== */
+@media print {
+  /* Masque tout l'arrière-plan, les boutons d'action et les timelines */
+  body, html, .main-action-trigger, .dashboard-section, .btn-print, .parents-grid, .address-box {
+    display: none !important;
+  }
+  
+  /* Isole uniquement l'en-tête pour imprimer la fiche d'identité et le QR Code */
+  .hero-profile {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    display: block !important;
+  }
+
+  .hero-top {
+    border-bottom: none !important;
+  }
+  
+  .profile-avatar {
+    border: 1px solid #000 !important;
+  }
+}
+/* ==========================================================================
+   GRILLE FLUIDE DES CARTES (DESKTOP MULTI-COLONNES)
+   ========================================================================== */
+.vax-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); /* Aligne automatiquement les cartes en lignes propres */
+  gap: 20px;
+  width: 100%;
+}
+
+/* CARTE DE BASE COMMUNE */
+.vax-premium-card {
+  background-color: #ffffff;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; /* Pousse le footer vers le bas */
+  padding: 20px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.01);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.vax-premium-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.03);
+}
+
+.vax-card-upper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vax-card-upper h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.vax-badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* VARIANTES DES BORDURES LATÉRALES DE CARTES */
+.vax-premium-card.card-danger { border-top: 4px solid var(--brand-danger); }
+.vax-premium-card.card-upcoming { border-top: 4px solid #0284c7; } /* Bleu ciel */
+.vax-premium-card.card-success { border-top: 4px solid var(--brand-primary); }
+
+/* INFORMATIONS TEXTUELLES */
+.vax-date-info { margin: 0; font-size: 0.88rem; color: #64748b; }
+.vax-desc-info { margin: 0; font-size: 0.85rem; color: #475569; line-height: 1.4; }
+
+/* FOOTER DE CHAQUE CARTE */
+.vax-card-footer {
+  margin-top: 20px;
+  border-top: 1px dashed #e2e8f0;
+  padding-top: 14px;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.flex-end-footer { justify-content: flex-end; }
+
+/* BOUTONS ET BADGES DES CARTES */
+.btn-vax-action {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+}
+
+.btn-action-danger { background-color: var(--brand-danger-light); color: var(--brand-danger); border: 1px solid #fca5a5; }
+.btn-action-danger:hover { background-color: var(--brand-danger); color: #ffffff; }
+
+.btn-locked { background-color: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
+.locked-action-wrapper { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.lock-tooltip { font-size: 0.74rem; color: #94a3b8; font-weight: 500; }
+
+.badge-status-scheduled { background-color: #e6f4ea; color: #15803d; padding: 6px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; width: 100%; text-align: center; }
+.badge-status-pending { background-color: #f0f9ff; color: #0369a1; padding: 6px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; border: 1px solid #bae6fd; }
+.badge-status-received { background-color: var(--brand-light); color: var(--brand-dark); padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; }
+
+.rdv-date-badge { font-size: 0.82rem; font-weight: 700; color: #0284c7; }
+.alert-time-tag { font-size: 0.76rem; font-weight: 700; color: var(--brand-danger); text-transform: uppercase; }
+.location-tag-badge { font-size: 0.76rem; color: #64748b; background-color: #f1f5f9; padding: 2px 8px; border-radius: 4px; }
+.agent-signature-text { font-size: 0.8rem; color: #64748b; font-weight: 500; }
+
+
+/* ==========================================================================
+   STYLE DES MESSAGES DE LISTE VIDE (EMPTY STATES STYLISÉS)
+   ========================================================================== */
+.vax-empty-state {
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  padding: 40px 30px;
+  text-align: center;
+  max-width: 600px;
+  margin: 10px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.01);
+}
+
+.empty-icon-wrapper {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  margin-bottom: 16px;
+}
+
+.vax-empty-state h4 {
+  margin: 0 0 6px 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.vax-empty-state p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #64748b;
+  line-height: 1.5;
+  max-width: 440px;
+}
+
+/* VARIANTES DES MESSAGES VIDES POUR REFLETER L'ÉTAT DU DOSSIER */
+.vax-empty-state.state-success { border-left: 5px solid var(--brand-primary); }
+.vax-empty-state.state-success .empty-icon-wrapper { background-color: var(--brand-light); color: var(--brand-primary); }
+
+.vax-empty-state.state-neutral { border-left: 5px solid #cbd5e1; }
+.vax-empty-state.state-neutral .empty-icon-wrapper { background-color: #f1f5f9; color: #64748b; }
+
+.vax-empty-state.state-warning { border-left: 5px solid #f59e0b; }
+.vax-empty-state.state-warning .empty-icon-wrapper { background-color: #fef3c7; color: #d97706; }
+/* Nettoyage structure brute sans conteneur externe contraignant */
+.profile-wrapper-raw {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* Actions duales sur les cartes de retard */
+.vax-dual-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.btn-execute-direct {
+  background-color: #059669;
+  color: #ffffff;
+}
+.btn-execute-direct:hover {
+  background-color: #047857;
+}
+
+.btn-schedule-direct {
+  background-color: #f0f9ff;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+.btn-schedule-direct:hover {
+  background-color: #0284c7;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   STYLE DES INTERFACES MODAL DE BUREAU (PURE CSS)
+   ========================================================================== */
+.vax-modal-overlay {
+  position: fixed;
+  top: 0; left: 0; width: 100vw; height: 100vh;
+  background-color: rgba(15, 23, 42, 0.6);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 10000;
+}
+
+.vax-modal-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.vax-modal-header {
+  padding: 20px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vax-modal-header h3 {
+  margin: 0; font-size: 1.15rem; color: #065f46;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.close-modal-x {
+  background: none; border: none; font-size: 1.6rem; color: #94a3b8; cursor: pointer;
+}
+
+.vax-modal-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-subtitle {
+  margin: 0; font-size: 0.92rem; color: #475569;
+}
+
+.modal-input-group {
+  display: flex; flex-direction: column; gap: 6px;
+}
+
+.modal-input-group label {
+  font-size: 0.85rem; font-weight: 700; color: #334155;
+}
+
+.modal-input-group input {
+  padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; outline: none;
+}
+
+.modal-input-group input:focus {
+  border-color: #059669;
+}
+
+.vax-modal-footer {
+  padding: 16px 20px;
+  background-color: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.btn-modal-cancel {
+  background-color: #ffffff; border: 1px solid #cbd5e1; color: #475569;
+  padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer;
+}
+
+.btn-modal-confirm {
+  border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; color: #ffffff; cursor: pointer;
+}
+.btn-vax-green { background-color: #059669; }
+.btn-vax-blue { background-color: #0284c7; }
+
+/* Box d'erreur personnalisée dans le modal */
+.modal-error-box {
+  background-color: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c;
+  padding: 12px; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+  display: flex; gap: 8px; align-items: flex-start;
+}
+
+/* Alerte de blocage chronologique avancée */
+.modal-error-box.locked-warning {
+  background-color: #fffbeb; border: 1px solid #fde68a; color: #b45309;
+}
+.modal-error-box.locked-warning p {
+  margin: 4px 0 0 0; font-size: 0.82rem; font-weight: 500; color: #78350f;
+}
+
+/* Loader plein écran */
+.vax-error-fullscreen {
+  width: 100%; min-height: 400px; display: flex; align-items: center; justify-content: center;
+}
+
+/* Style des boutons désactivés par le contrôle Django */
+.btn-action-disabled {
+  background-color: #f1f5f9 !important;
+  color: #94a3b8 !important;
+  border: 1px solid #e2e8f0 !important;
+  cursor: not-allowed !important;
+  opacity: 0.65;
+}
+
+.btn-action-disabled:hover {
+  background-color: #f1f5f9 !important;
+  color: #94a3b8 !important;
+}
+/* Box de succès personnalisée dans les modaux */
+.modal-success-box {
+  background-color: #f0fdf4; /* Vert très clair */
+  border: 1px solid #bbf7d0;  /* Bordure verte douce */
+  color: #166534;            /* Texte vert foncé lisible */
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Animation optionnelle pour faire apparaître le message en douceur */
+.modal-success-box {
+  animation: fadeInModalBox 0.2s ease-in-out;
+}
+
+@keyframes fadeInModalBox {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

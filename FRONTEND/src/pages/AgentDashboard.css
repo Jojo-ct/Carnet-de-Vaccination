@@ -1,0 +1,705 @@
+/* ==========================================================================
+   1. CONFIGURATION DE L'ÉCRAN LARGE (DESKTOP APPLICATION)
+   ========================================================================== */
+html, body {
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden; /* Supprime le défilement horizontal parasite */
+  overflow-y: auto;   /* Défilement vertical standard et naturel de la page */
+  background-color: #f2f7f5; /* Fond teinté vert médical doux */
+  box-sizing: border-box;
+}
+
+/* Force l'application du modèle fluide à tous les éléments */
+*, *:before, *:after {
+  box-sizing: border-box;
+}
+
+.agent-layout {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* En-tête de Bureau (Prend 100% de la largeur) */
+.agent-topbar {
+  background-color: #ffffff;
+  padding: 0 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 3px solid #065f46; /* Ligne d'appui vert forêt */
+  height: 75px;
+  width: 100%;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar-brand i {
+  font-size: 1.4rem;
+  color: #059669;
+}
+
+.topbar-brand h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #065f46;
+  margin: 0;
+}
+
+.topbar-brand h2 span {
+  color: #64748b;
+  font-weight: 400;
+  font-size: 1.1rem;
+}
+
+/* Badge Statut de la Connexion WebSocket Redis (Restauré) */
+.realtime-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 20px;
+  margin-left: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.realtime-badge.online {
+  background-color: #dcfce7;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.realtime-badge.offline {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #16a34a;
+  animation: realtimePulse 1.6s infinite;
+}
+
+.realtime-badge.offline .pulse-dot {
+  background-color: #dc2626;
+  animation: none;
+}
+
+@keyframes realtimePulse {
+  0% { transform: scale(0.9); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.4; }
+  100% { transform: scale(0.9); opacity: 1; }
+}
+
+.topbar-profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.topbar-profile h4 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0;
+}
+
+.centre-badge {
+  background-color: #065f46;
+  color: #ffffff;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+/* Zone de Contenu Principal (Étirable à 100%) */
+.agent-main-content {
+  width: 100%;
+  padding: 30px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+
+/* ==========================================================================
+   2. BANDEAU DE RECHERCHE INTEGRALE LARGE (PRÉNOM & TÉLÉPHONE)
+   ========================================================================== */
+.action-search-banner {
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 2px solid #065f46;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  box-shadow: 0 4px 14px rgba(6, 95, 70, 0.05);
+  width: 100%;
+}
+
+.search-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.search-main-icon {
+  color: #059669;
+  font-size: 1.15rem;
+}
+
+.action-search-banner input {
+  width: 100%;
+  border: none;
+  font-size: 1rem;
+  color: #0f172a;
+  outline: none;
+  background: none;
+}
+
+.action-search-banner input::placeholder {
+  color: #94a3b8;
+}
+
+.search-divider {
+  width: 2px;
+  height: 30px;
+  background-color: #cbd5e1;
+}
+
+.banner-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.banner-scan-btn {
+  background-color: #e6f4ea;
+  color: #047857;
+  border: 2px dashed #34d399;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+}
+
+.banner-scan-btn:hover {
+  background-color: #d1eae1;
+  border-color: #059669;
+}
+
+.banner-add-btn {
+  background-color: #059669;
+  color: #ffffff;
+  border: none;
+  padding: 14px 24px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.2s;
+}
+
+.banner-add-btn:hover {
+  background-color: #047857;
+}
+
+
+/* ==========================================================================
+   3. CARTES STATISTIQUES (KPIs DU TEMPS RÉEL)
+   ========================================================================== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); /* Divise l'espace horizontal en 2 blocs égaux */
+  gap: 24px;
+  width: 100%;
+}
+
+.premium-stat-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #d1eae1;
+  border-left: 6px solid #065f46;
+  padding: 22px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 4px 6px -1px rgba(6, 95, 70, 0.02);
+}
+
+.stat-details p {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #047857;
+  text-transform: uppercase;
+  margin: 0 0 6px 0;
+  letter-spacing: 0.5px;
+}
+
+.text-active-green {
+  color: #0f172a;
+  font-size: 2.4rem;
+  font-weight: 800;
+  margin: 0;
+  line-height: 1;
+}
+
+.text-muted-none {
+  color: #94a3b8 !important;
+  font-size: 1.4rem !important;
+  font-weight: 600 !important;
+  margin: 0;
+}
+
+.stat-icon-box {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+.acts-box { background-color: #e6f4ea; color: #065f46; }
+.rdv-box { background-color: #f0fdf4; color: #059669; }
+
+
+/* ==========================================================================
+   4. STRUCTURE DE GRILLE DESKTOP LARGE
+   ========================================================================== */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr; /* Donne plus de place latérale au panneau de gauche */
+  gap: 24px;
+  width: 100%;
+}
+
+.right-workspace-column {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Panneaux fluides poussant la page normalement vers le bas */
+.panel-container {
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #d1eae1;
+  padding: 24px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.01);
+  width: 100%;
+}
+
+.panel-header-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #065f46;
+  margin-bottom: 4px;
+}
+
+.panel-header-wrapper i {
+  font-size: 1.25rem;
+  color: #059669;
+}
+
+.panel-container h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.panel-subtitle {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin: 0 0 20px 0;
+}
+
+/* Suppression définitive des hauteurs bridées et du scroll forcé */
+.scrollable-body {
+  overflow: visible;
+  width: 100%;
+}
+
+
+/* ==========================================================================
+   5. RÉSULTATS DE RECHERCHE EN DIRECT (RESTAURÉS)
+   ========================================================================== */
+.search-results-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.enfant-result-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px 24px;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  width: 100%;
+}
+
+.enfant-result-card:hover {
+  border-color: #059669;
+  background-color: #f6fdfa;
+  transform: translateX(3px);
+  box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.05);
+}
+
+.enfant-avatar-box {
+  width: 44px;
+  height: 44px;
+  background-color: #e6f4ea;
+  color: #059669;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.enfant-info-details {
+  flex: 1;
+  margin-left: 18px;
+}
+
+.enfant-info-details h4 {
+  margin: 0 0 4px 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.enfant-info-details p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #64748b;
+  display: flex;
+  gap: 18px;
+}
+
+.enfant-info-details p i {
+  color: #059669;
+}
+
+.open-vaccin-space-btn {
+  background-color: #065f46;
+  color: #ffffff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.15s;
+}
+
+.enfant-result-card:hover .open-vaccin-space-btn {
+  background-color: #047857;
+}
+
+.searching-spinner-box, .no-results-box {
+  text-align: center;
+  color: #64748b;
+  padding: 40px 20px;
+  font-size: 0.9rem;
+}
+
+
+/* ==========================================================================
+   6. TABLEAU DU CALENDRIER PEV BÉNIN (RESTAURÉ)
+   ========================================================================== */
+.premium-table-wrapper {
+  border: 1px solid #065f46;
+  border-radius: 12px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.premium-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.86rem;
+}
+
+.premium-table th {
+  background-color: #065f46;
+  color: #ffffff;
+  font-weight: 600;
+  padding: 14px;
+}
+
+.premium-table td {
+  padding: 14px;
+  border-bottom: 1px solid #d1eae1;
+  color: #334155;
+}
+
+.premium-table tr:last-child td { border-bottom: none; }
+.premium-table tr:nth-child(even) { background-color: #f6fdfa; }
+
+.age-bold { font-weight: 700; color: #065f46; }
+
+.tag-vaccin {
+  background-color: #e6f4ea;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.76rem;
+  margin-right: 4px;
+  display: inline-block;
+}
+
+.table-italic { font-style: italic; color: #475569; }
+.table-desc { font-size: 0.82rem; line-height: 1.4; }
+
+
+/* ==========================================================================
+   7. FLUX EN DIRECT CONVERSATIONNEL REDIS (RESTAURÉ)
+   ========================================================================== */
+.clean-activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.user-registered-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #059669; /* Marqueur émeraude */
+  padding: 14px;
+  border-radius: 12px;
+}
+
+/* Mutation dynamique de la bordure du flux s'il contient l'icône vaccin */
+.user-registered-item:has(.is-vaccine-icon) {
+  border-left-color: #0284c7;
+}
+
+.flux-avatar-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.95rem;
+}
+
+.is-reg-icon { background-color: #e6f4ea; color: #059669; }
+.is-vaccine-icon { background-color: #e0f2fe; color: #0284c7; }
+
+.flux-body-content p { margin: 0; font-size: 0.84rem; color: #1e293b; line-height: 1.4; }
+.time-badge { font-size: 0.74rem; color: #64748b; display: block; margin-top: 4px; }
+.empty-flux-message { text-align: center; color: #94a3b8; font-size: 0.85rem; padding: 20px 0; font-style: italic; }
+
+
+/* ==========================================================================
+   8. STATUT LOGISTIQUE DES STOCKS SAAS PREMIUM (RESTAURÉ)
+   ========================================================================== */
+.premium-stock-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); /* Aligne proprement 2 fiches par ligne sur ordinateur */
+  gap: 14px;
+  width: 100%;
+}
+
+.premium-stock-card-item {
+  padding: 16px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #e2e8f0;
+}
+
+.is-stable-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f6fdfa 100%);
+  border-left: 4px solid #10b981;
+}
+
+.is-stable-card .stock-indicator-text { color: #15803d; }
+
+.is-critical-card {
+  background: linear-gradient(135deg, #ffffff 0%, #fef2f2 100%);
+  border-left: 4px solid #ef4444;
+  border-color: #fca5a5;
+  animation: stockAlertPulse 2s infinite alternate;
+}
+
+.is-critical-card .stock-indicator-text { color: #dc2626; font-weight: 700; }
+
+@keyframes stockAlertPulse {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.04); }
+  100% { box-shadow: 0 0 10px 2px rgba(239, 68, 68, 0.08); }
+}
+
+.stock-card-left { display: flex; flex-direction: column; gap: 2px; }
+.stock-vaccin-title { font-weight: 700; font-size: 0.95rem; color: #0f172a; }
+.stock-indicator-text { font-size: 0.72rem; font-weight: 600; }
+.stock-card-right { text-align: right; }
+.stock-big-number { font-size: 1.6rem; font-weight: 800; color: #0f172a; display: block; line-height: 1; }
+.stock-unit { font-size: 0.7rem; color: #64748b; }
+/* ==========================================================================
+   MODAL DU SCANNER QR CODE (NATIVE CAMERA OVERLAY)
+   ========================================================================== */
+.scanner-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(15, 23, 42, 0.75); /* Assombrit le fond du dashboard */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000; /* Passe au-dessus de tout */
+}
+
+.scanner-modal-card {
+  background-color: #ffffff;
+  border-radius: 20px;
+  padding: 30px;
+  width: 100%;
+  max-width: 500px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.scanner-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 14px;
+}
+
+.scanner-modal-header h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #065f46;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.close-scan-btn {
+  background: none;
+  border: none;
+  font-size: 1.8rem;
+  color: #94a3b8;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.close-scan-btn:hover {
+  color: #64748b;
+}
+
+/* Zone d'affichage du flux vidéo */
+.video-container-box {
+  position: relative;
+  width: 100%;
+  height: 320px;
+  background-color: #0f172a; /* Fond noir en attendant la caméra */
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scanner-video-feed {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Remplit proprement le rectangle */
+}
+
+/* Viseur holographique pour aider l'agent à cibler */
+.scanner-target-box {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border: 3px solid #34d399;
+  border-radius: 16px;
+  box-shadow: 0 0 0 400px rgba(15, 23, 42, 0.45); /* Assombrit la zone hors du viseur */
+}
+
+/* Ligne "Laser" animée */
+.laser-line {
+  position: absolute;
+  width: 100%;
+  height: 3px;
+  background-color: #10b981;
+  box-shadow: 0 0 8px #10b981;
+  animation: laserScan 2s infinite ease-in-out;
+}
+
+@keyframes laserScan {
+  0% { top: 0%; }
+  50% { top: 100%; }
+  100% { top: 0%; }
+}
+
+.scanner-instruction {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #64748b;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.scanner-error-message {
+  color: #ef4444;
+  text-align: center;
+  padding: 20px;
+}
+
+.scanner-error-message i {
+  font-size: 2.5rem;
+  margin-bottom: 12px;
+}

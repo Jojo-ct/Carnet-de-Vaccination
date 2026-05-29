@@ -1,0 +1,163 @@
+/* Conteneur principal plein écran */
+.role-selection-container {
+  min-height: 100vh;
+  width: 100vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f4f6f9;
+  padding: 40px 20px;
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* Enveloppe de centrage globale */
+.role-selection-wrapper {
+  max-width: 1200px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* En-tête */
+.role-selection-header {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.role-logo-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.role-logo-icon {
+  font-size: 2.8rem;
+  color: #1a73e8;
+}
+
+.role-logo-text {
+  font-size: 3.2rem;
+  font-weight: 850;
+  color: #1f2937;
+  margin: 0;
+  letter-spacing: -1px;
+}
+
+.role-selection-subtitle {
+  font-size: 1.2rem;
+  color: #4b5563;
+  margin: 0;
+  font-weight: 400;
+}
+
+/* Grille adaptative (Desktop = Horizontal, Mobile = Vertical) */
+.roles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 28px;
+  width: 100%;
+  margin-bottom: 60px;
+}
+
+/* Style de la Carte */
+.role-card {
+  background-color: #ffffff;
+  border-radius: 20px;
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+  transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 2px solid #e5e7eb;
+  box-sizing: border-box;
+}
+
+/* Animations au survol de la carte */
+.role-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+}
+
+/* Conteneur de l'icône de rôle */
+.role-icon-container {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+
+.role-icon-container i {
+  font-size: 1.8rem;
+}
+
+/* Corps de texte */
+.role-card-body {
+  flex: 1;
+  margin-bottom: 28px;
+  width: 100%;
+}
+
+.role-card-title {
+  font-size: 1.45rem;
+  font-weight: 750;
+  color: #111827;
+  margin: 0 0 12px 0;
+}
+
+.role-card-description {
+  font-size: 0.96rem;
+  color: #4b5563;
+  line-height: '1.6';
+  margin: 0;
+}
+
+/* Pied de la carte */
+.role-card-footer {
+  width: 100%;
+  border-top: 1px solid #f3f4f6;
+  padding-top: 20px;
+  display: flex;
+  align-items: center;
+}
+
+.role-action-text {
+  font-size: 1rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.role-action-text i {
+  font-size: 0.9rem;
+  transition: transform 0.2s ease;
+}
+
+/* Animation de la flèche au survol de sa propre carte */
+.role-card:hover .role-action-text i {
+  transform: translateX(4px);
+}
+
+/* Pied de page */
+.role-selection-footer {
+  text-align: center;
+  color: #9ca3af;
+  font-size: 0.9rem;
+  margin-top: 20px;
+}
+
+/* Responsive : Force le mode vertical uniquement sous les tablettes/mobiles */
+@media (max-width: 768px) {
+  .roles-grid {
+    grid-template-columns: 1fr;
+  }
+}
