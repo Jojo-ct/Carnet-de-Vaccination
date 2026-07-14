@@ -9,16 +9,6 @@ from django.core import signing
 # Connexion globale à l'instance Redis locale
 r = redis.Redis(host='127.0.0.1', port=6379, db=0, decode_responses=True)
 
-import json
-from datetime import date
-from django.apps import apps
-from django.core import signing
-from channels.generic.websocket import AsyncWebsocketConsumer
-from channels.db import database_sync_to_async
-import redis
-
-# Assurez-vous que votre connexion Redis est bien initialisée ici
-r = redis.Redis(host='127.0.0.1', port=6379, decode_responses=True)
 
 class DashboardConsumer(AsyncWebsocketConsumer):
 
@@ -120,7 +110,7 @@ class DashboardConsumer(AsyncWebsocketConsumer):
             stocks_query = Stock.objects.filter(centre=self.agent.centre).select_related('vaccin')
             stocks_data = [
                 {
-                    "vaccin": s.vaccin.nom,
+                    "vaccin": f"{s.vaccin.nom} (dose {s.vaccin.dosage})" if s.vaccin.dosage else f"{s.vaccin.nom}",
                     "qte": s.qté_stock,
                     "critique": s.qté_stock < 20
                 } for s in stocks_query
@@ -137,6 +127,7 @@ class DashboardConsumer(AsyncWebsocketConsumer):
             "actes_du_jour": actes_count if actes_count > 0 else 0,
             "stocks": stocks_data,
             "flux": flux_data,
-            "centre":self.agent.centre.nom
+            "centre":self.agent.centre.nom,
+            "agent": f"{self.agent.firstname} {self.agent.lastname}"
 
         }

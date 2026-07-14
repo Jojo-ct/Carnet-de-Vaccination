@@ -6,44 +6,90 @@ function ChildProfile() {
   const navigate = useNavigate();
   const { idChild } = useParams();
 
-  // --- États des données de l'enfant ---
-  const [childData, setChildData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  // --- États de contrôle des Modaux ---
+  const [childData, setChildData]               = useState(null);
+  const [loading, setLoading]                   = useState(true);
+  const [error, setError]                       = useState(null);
   const [showVaccinateModal, setShowVaccinateModal] = useState(false);
-  const [showScheduleModal, setShowScheduleModal] = useState(false);
-
-  // --- États des formulaires modaux ---
-  const [selectedVaccin, setSelectedVaccin] = useState(null);
-  const [numLot, setNumLot] = useState('');
-  const [dateRattrapage, setDateRattrapage] = useState('');
+  const [showScheduleModal, setShowScheduleModal]   = useState(false);
+  const [selectedVaccin, setSelectedVaccin]     = useState(null);
+  const [numLot, setNumLot]                     = useState('');
+  const [dateRattrapage, setDateRattrapage]     = useState('');
   const [modalSubmitLoading, setModalSubmitLoading] = useState(false);
-  const [modalError, setModalError] = useState('');
-  const [modalSuccess, setModalSuccess] = useState('');
+  const [modalError, setModalError]             = useState('');
+  const [modalSuccess, setModalSuccess]         = useState('');
 
-  const handlePrintQR = () => {
-    window.print();
+  // ── Utilitaires ───────────────────────────────────────────────
+  const getInitials = (fullname) => {
+    if (!fullname) return "PEV";
+    const parts = fullname.trim().split(' ');
+    return parts.length >= 2
+      ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+      : parts[0].substring(0, 2).toUpperCase();
   };
 
-  // --- Fetch initial connecté à ta vue Django ---
+  const isToday = (dateString) => {
+    if (!dateString || dateString === "N/A") return false;
+    const today = new Date();
+    const day   = String(today.getDate()).padStart(2, '0');
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const year  = today.getFullYear();
+    return dateString === `${day}/${month}/${year}`;
+  };
+
+  const afficherDate = (dateString) => {
+    if (!dateString) return null;
+    return isToday(dateString) ? "Aujourd'hui" : dateString;
+  };
+
+
+  // ── Impression QR ─────────────────────────────────────────────
+  const handlePrintQR = () => {
+    if (!childData?.qrCodeUrl) return;
+    const fenetre = window.open('', '_blank');
+    const qrUrl   = `http://127.0.0.1:8000${childData.qrCodeUrl}`;
+    fenetre.document.write(`
+      <html>
+        <head>
+          <title>Impression QR Code — CarnetVax</title>
+          <style>
+            body { display:flex; flex-direction:column; align-items:center; justify-content:center;
+                   height:100vh; font-family:sans-serif; margin:0; padding:20px; text-align:center; }
+            .box { border:2px dashed #0284c7; padding:20px; border-radius:8px; display:inline-block; }
+            img  { width:200px; height:200px; object-fit:contain; margin:15px 0; }
+            h2   { margin:0; color:#0f172a; font-size:22px; }
+            p    { margin:5px 0; color:#475569; font-size:14px; }
+            .sub { font-size:11px; color:#94a3b8; margin-top:10px; }
+          </style>
+        </head>
+        <body>
+          <div class="box">
+            <h2>CarnetVax</h2>
+            <p><strong>Enfant :</strong> ${childData.nom}</p>
+            <p><strong>ID :</strong> ${idChild}</p>
+            <img src="${qrUrl}" alt="QR Code" id="qr" />
+            <p class="sub">À coller sur le carnet de vaccination physique</p>
+          </div>
+          <script>
+            document.getElementById('qr').onload = function() { window.print(); window.close(); };
+          </script>
+        </body>
+      </html>
+    `);
+    fenetre.document.close();
+  };
+
+  // ── Fetch ─────────────────────────────────────────────────────
   const fetchRealData = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('token'); // Si tu utilises un système d'authentification (ex: JWT)
-      
+      const token = localStorage.getItem('accessToken');
       const response = await fetch(`http://127.0.0.1:8000/api/enfants/${idChild}/`, {
-        headers: { 
+        headers: {
           'Authorization': token ? `Bearer ${token}` : '',
           'Content-Type': 'application/json'
         }
       });
-      
-      if (!response.ok) {
-        throw new Error("Cet enfant n'existe pas ou le dossier est introuvable.");
-      }
-      
+      if (!response.ok) throw new Error("Cet enfant n'existe pas ou le dossier est introuvable.");
       const data = await response.json();
       setChildData(data);
       setError(null);
@@ -54,44 +100,32 @@ function ChildProfile() {
     }
   };
 
-  useEffect(() => {
-    if (idChild) {
-      fetchRealData();
-    }
-  }, [idChild]);
+  useEffect(() => { 
+    if (idChild) fetchRealData(); }, 
+  [idChild]);
 
-  // --- Soumission 1 : Acte de vaccination (Envoi au Back) ---
+  // ── Soumission vaccination ────────────────────────────────────
   const handleVaccinateSubmit = async (e) => {
     e.preventDefault();
     setModalSubmitLoading(true);
+    setModalSuccess('');
     setModalError('');
-
     try {
       const token = localStorage.getItem('accessToken');
       const response = await fetch(`http://127.0.0.1:8000/api/enfants/${idChild}/vacciner/`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': token ? `Bearer ${token}` : ''
-        },
-        body: JSON.stringify({
-          vaccin_id: selectedVaccin?.id,
-          numero_lot: numLot
-        })
+        headers: { 'Content-Type': 'application/json', 'Authorization': token ? `Bearer ${token}` : '' },
+        body: JSON.stringify({ vaccin_id: selectedVaccin?.id, numero_lot: numLot })
       });
-
       const resData = await response.json();
-      if (!response.ok) throw new Error(resData.error || "Erreur lors de l'enregistrement de l'administration.");
-      if (resData.error){
-        setModalError(resData.error);
-        return;
-      }
-      setModalSuccess("Vaccin administré");
+      if (resData.error) { setModalError(resData.error); return; }
+      setModalSuccess("Vaccin enregistré avec succès !");
       setTimeout(() => {
-     setShowVaccinateModal(false);
-      setNumLot('');
-      fetchRealData(); // Rafraîchissement des listes à chaud
-}, 3000);
+        setShowVaccinateModal(false);
+        setNumLot('');
+        setModalSuccess('');
+        fetchRealData();
+      }, 2000);
     } catch (err) {
       setModalError(err.message);
     } finally {
@@ -99,31 +133,24 @@ function ChildProfile() {
     }
   };
 
-  // --- Soumission 2 : Programmer un rendez-vous (Contrôle chronologique côté Back) ---
+
+  // ── Soumission programmation ──────────────────────────────────
   const handleScheduleSubmit = async (e) => {
     e.preventDefault();
     setModalSubmitLoading(true);
     setModalError('');
-
+    setModalSuccess('');
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('accessToken'); // ← corrigé (était 'accesstoken')
       const response = await fetch(`http://127.0.0.1:8000/api/enfants/${idChild}/programmer/`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': token ? `Bearer ${token}` : ''
-        },
-        body: JSON.stringify({
-          vaccin_id: selectedVaccin?.id,
-          date_rendez_vous: dateRattrapage
-        })
+        headers: { 'Content-Type': 'application/json', 'Authorization': token ? `Bearer ${token}` : '' },
+        body: JSON.stringify({ vaccin_id: selectedVaccin?.id, date_programmee: dateRattrapage })
       });
-
       const resData = await response.json();
-      if (!response.ok) throw new Error(resData.error || "Programmation rejetée par le serveur.");
-      setShowScheduleModal(false);
-      setDateRattrapage('');
-      fetchRealData(); // Rechargement
+      if (resData.error) { setModalError(resData.error); return; }
+      setModalSuccess("Rendez-vous programmé avec succès !");
+      setTimeout(() => { setShowScheduleModal(false);setDateRattrapage(''); setModalSuccess(''); fetchRealData(); }, 2000);
     } catch (err) {
       setModalError(err.message);
     } finally {
@@ -131,58 +158,61 @@ function ChildProfile() {
     }
   };
 
-  // --- Fonction utilitaire pour générer les initiales de l'avatar ---
-  const getInitials = (fullname) => {
-    if (!fullname) return "PEV";
-    const parts = fullname.trim().split(' ');
-    if (parts.length >= 2) {
-      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-    }
-    return parts[0].substring(0, 2).toUpperCase();
-  };
+  // ── États de chargement / erreur ──────────────────────────────
+  if (loading) return (
+    <div className="premium-loader">
+      <i className="fa-solid fa-circle-notch fa-spin"></i>
+      <p>Chargement du carnet vaccinal en cours...</p>
+    </div>
+  );
 
-  if (loading) {
-    return (
-      <div className="premium-loader">
-        <i className="fa-solid fa-circle-notch fa-spin"></i>
-        <p>Chargement du carnet vaccinal en cours...</p>
+  if (error) return (
+    <div className="vax-error-fullscreen">
+      <div className="premium-section-card error-card">
+        <i className="fa-solid fa-triangle-exclamation text-danger" style={{ fontSize: '2.5rem' }}></i>
+        <h2>Erreur de chargement</h2>
+        <p>{error}</p>
+        <button onClick={() => navigate("/dashboard_agent")} className="btn-vax-action btn-action-danger" style={{ marginTop: '15px', maxWidth: '220px' }}>
+          Retour au Tableau de Bord
+        </button>
       </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="vax-error-fullscreen">
-        <div className="premium-section-card error-card">
-          <i className="fa-solid fa-triangle-exclamation text-danger" style={{fontSize: '2.5rem'}}></i>
-          <h2>Erreur de chargement</h2>
-          <p>{error}</p>
-          <button onClick={() => navigate('/dashboard')} className="btn-vax-action btn-action-danger" style={{marginTop: '15px', maxWidth: '220px'}}>
-            Retour au Tableau de Bord
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // Vérifie si une date au format "JJ/MM/AAAA" correspond à aujourd'hui
-const isToday = (dateString) => {
-  if (!dateString || dateString === "N/A") return false;
-
-  // Récupère la date locale d'aujourd'hui
-  const today = new Date();
-  const day = String(today.getDate()).padStart(2, '0');
-  const month = String(today.getMonth() + 1).padStart(2, '0'); // Janvier est 0
-  const year = today.getFullYear();
-
-  const todayString = `${day}/${month}/${year}`;
-  return dateString === todayString;
-};
+    </div>
+  );
 
   return (
     <div className="profile-wrapper-raw">
-      
-      {/* HEADER BIOGRAPHIQUE */}
+
+      {/* ── HEADER ─────────────────────────────────────────────── */}
+      <header className="carnetvax-header-brand">
+        <div className="brand-logo-area">
+          <span className="brand-icon">🛡️</span>
+          <div>
+            <h1 className="brand-title">CarnetVax</h1>
+            <p className="brand-subtitle">Programme Élargi de Vaccination Numérique</p>
+          </div>
+        </div>
+        <button onClick={() => navigate('/dashboard_agent')} className="btn-back-dashboard-nav">
+          <i className="fa-solid fa-arrow-left"></i> Retour au Tableau de Bord
+        </button>
+      </header>
+
+      {/* ── BIENVENUE & CONSIGNES ──────────────────────────────── */}
+      <section className="carnetvax-welcome-section">
+        <div className="welcome-message-box">
+          <h2>Dossier de Suivi Vaccinal</h2>
+          <p>Bienvenue sur l'espace clinique. Vous pouvez consulter, éditer l'historique vaccinal et planifier les futures doses requises pour la protection de l'enfant.</p>
+        </div>
+        <div className="agent-guidelines-box">
+          <h4><i className="fa-solid fa-lightbulb"></i> Consignes de bonne pratique (Agent de Santé)</h4>
+          <ul>
+            <li>Exigez la présentation physique du carnet papier avant de valider toute injection en ligne.</li>
+            <li>Renseignez le numéro de lot avec exactitude pour assurer la traçabilité vaccinale nationale.</li>
+            <li>En cas de décalage chronologique, privilégiez la programmation d'un rendez-vous de rattrapage.</li>
+          </ul>
+        </div>
+      </section>
+
+      {/* ── HERO ENFANT ────────────────────────────────────────── */}
       <header className="hero-profile">
         <div className="hero-top">
           <div className="profile-avatar"><span>{getInitials(childData.nom)}</span></div>
@@ -195,7 +225,6 @@ const isToday = (dateString) => {
             <span>Imprimer QR</span>
           </button>
         </div>
-        
         <div className="profile-meta-grid">
           <div className="meta-item">
             <span className="meta-label">Date de Naissance</span>
@@ -212,19 +241,23 @@ const isToday = (dateString) => {
         </div>
       </header>
 
-      {/* COMPOSANT FILIATION & PARENTS */}
+      {/* ── FILIATION ──────────────────────────────────────────── */}
       <section className="premium-section-card">
         <h3><i className="fa-solid fa-users"></i> Responsables Légaux & Filiation</h3>
         <div className="parents-grid">
           <div className="parent-box">
             <span className="parent-role"><i className="fa-solid fa-person-breastfeeding"></i> Mère</span>
             <p className="parent-name">{childData.parents.mere.nom}</p>
-            <a href={`tel:${childData.parents.mere.tel}`} className="parent-phone"><i className="fa-solid fa-phone"></i> {childData.parents.mere.tel}</a>
+            <a href={`tel:${childData.parents.mere.tel}`} className="parent-phone">
+              <i className="fa-solid fa-phone"></i> {childData.parents.mere.tel}
+            </a>
           </div>
           <div className="parent-box">
             <span className="parent-role"><i className="fa-solid fa-person"></i> Père</span>
             <p className="parent-name">{childData.parents.pere.nom}</p>
-            <a href={`tel:${childData.parents.pere.tel}`} className="parent-phone"><i className="fa-solid fa-phone"></i> {childData.parents.pere.tel}</a>
+            <a href={`tel:${childData.parents.pere.tel}`} className="parent-phone">
+              <i className="fa-solid fa-phone"></i> {childData.parents.pere.tel}
+            </a>
           </div>
         </div>
         <div className="address-box">
@@ -233,7 +266,7 @@ const isToday = (dateString) => {
         </div>
       </section>
 
-      {/* SECTION 1 : VACCINS EN RETARD */}
+      {/* ── SECTION 1 : VACCINS EN RETARD ──────────────────────── */}
       <section className="dashboard-section">
         <div className="section-header">
           <h2><i className="fa-solid fa-triangle-exclamation text-danger"></i> Vaccins en retard</h2>
@@ -241,7 +274,7 @@ const isToday = (dateString) => {
             <span className="counter-danger">{childData.vaccinsEnRetard.length} Alertes</span>
           )}
         </div>
-        
+
         {childData.vaccinsEnRetard.length === 0 ? (
           <div className="vax-empty-state state-success">
             <div className="empty-icon-wrapper"><i className="fa-solid fa-shield-cat"></i></div>
@@ -258,30 +291,37 @@ const isToday = (dateString) => {
                     <span className="alert-time-tag">En retard</span>
                   </div>
                   <h3>{vaccin.nom}</h3>
-                  <p className="vax-date-info">Échéance dépassée : <strong className="text-danger">{vaccin.echeance}</strong></p>
+                  <p className="vax-date-info">
+                    Échéance dépassée : <strong className="text-danger">{vaccin.echeance}</strong>
+                  </p>
                 </div>
-                
+
                 <div className="vax-card-footer">
                   {vaccin.rendez_vous_programme ? (
                     <span className="badge-status-scheduled">
-                      <i className="fa-solid fa-calendar-check"></i> Rattrapage programmé le {vaccin.rendez_vous_programme}
+                      <i className="fa-solid fa-calendar-check"></i>{' '}
+                      Rattrapage programmé pour {' '}
+                      <strong>
+                        {isToday(vaccin.rendez_vous_programme)
+                          ? "aujourd'hui"
+                          : `le ${vaccin.rendez_vous_programme}`}
+                      </strong>
                     </span>
                   ) : (
                     <div className="vax-dual-actions">
-                      {/* Action direct d'administration dépend du booléen 'peut_vacciner' généré par Django */}
-                      <button 
+                      <button
                         disabled={!vaccin.peut_vacciner}
-                        onClick={() => { setSelectedVaccin(vaccin); setModalError(''); setShowVaccinateModal(true); }} 
+                        onClick={() => { setSelectedVaccin(vaccin); setModalError(''); setShowVaccinateModal(true); }}
                         className={`btn-vax-action ${vaccin.peut_vacciner ? 'btn-execute-direct' : 'btn-action-disabled'}`}
+                        title={!vaccin.peut_vacciner ? "Des vaccins prioritaires doivent être administrés d'abord" : ""}
                       >
                         <i className="fa-solid fa-syringe"></i> Vacciner
                       </button>
-                      
-                     {/* Programmation de RDV dépend de 'peut_etre_programme' */}
-                      <button 
+                      <button
                         disabled={!vaccin.peut_etre_programme}
-                        onClick={() => { setSelectedVaccin(vaccin); setModalError(''); setShowScheduleModal(true); }} 
+                        onClick={() => { setSelectedVaccin(vaccin); setModalError(''); setShowScheduleModal(true); }}
                         className={`btn-vax-action ${vaccin.peut_etre_programme ? 'btn-schedule-direct' : 'btn-action-disabled'}`}
+                        title={!vaccin.peut_etre_programme ? "Des vaccins prioritaires doivent être planifiés d'abord" : ""}
                       >
                         <i className="fa-solid fa-calendar-plus"></i> Programmer
                       </button>
@@ -294,11 +334,12 @@ const isToday = (dateString) => {
         )}
       </section>
 
-      {/* SECTION 2 : PROCHAINS RENDEZ-VOUS / SUGGESTIONS CHRONOLOGIQUES */}
+      {/* ── SECTION 2 : PROCHAINS RDV ──────────────────────────── */}
       <section className="dashboard-section">
         <div className="section-header">
           <h2><i className="fa-solid fa-calendar-days"></i> Prochains rendez-vous et prévisions</h2>
         </div>
+
         {childData.prochainsRDV.length === 0 ? (
           <div className="vax-empty-state state-neutral">
             <div className="empty-icon-wrapper"><i className="fa-solid fa-calendar-xmark"></i></div>
@@ -307,42 +348,67 @@ const isToday = (dateString) => {
           </div>
         ) : (
           <div className="vax-cards-grid">
-            {childData.prochainsRDV.map(rdv => (
-              <div key={rdv.id} className="vax-premium-card card-upcoming">
-                <div className="vax-card-upper">
-                  <div className="vax-badge-row">
-                    <span className="rdv-date-badge"><i className="fa-solid fa-clock"></i> Date cible : {rdv.date}</span>
+            {childData.prochainsRDV.map(rdv => {
+              const peutVacciner = rdv.date && isToday(rdv.date);
+
+              return (
+                <div key={rdv.id} className="vax-premium-card card-upcoming">
+                  <div className="vax-card-upper">
+                    <div className="vax-badge-row">
+                      {rdv.date ? (
+                        <span className="rdv-date-badge">
+                          <i className="fa-solid fa-clock"></i>{' '}
+                          Date de vaccination : <strong>{afficherDate(rdv.date)}</strong>
+                        </span>
+                      ) : (
+                        <span className="rdv-date-badge rdv-date-unknown">
+                          <i className="fa-solid fa-circle-question"></i> Date inconnue
+                        </span>
+                      )}
+                    </div>
+                    <h3>{rdv.titre}</h3>
+                    <p className="vax-desc-info">{rdv.desc}</p>
                   </div>
-                  <h3>{rdv.titre}</h3>
-                  <p className="vax-desc-info">{rdv.desc}</p>
+
+                  <div className="vax-card-footer">
+                    {/* Pas de date → dose précédente non administrée ni planifiée */}
+                    {!rdv.date ? (
+                      <span className="badge-status-pending">
+                        <i className="fa-solid fa-hourglass-half"></i>{' '}
+                        Dose précédente non encore administrée ni planifiée
+                      </span>
+                    ) : (
+                      <button
+                        disabled={!peutVacciner}
+                        onClick={() => {
+                          setSelectedVaccin({ id: rdv.vaccin_id, nom: rdv.titre });
+                          setModalError('');
+                          setShowVaccinateModal(true);
+                        }}
+                        className={`btn-vax-action ${peutVacciner ? 'btn-execute-direct' : 'btn-action-disabled'}`}
+                        title={
+  !isToday(rdv.date)
+    ? "L'enregistrement n'est disponible que le jour prévu"
+    : ""
+}
+                      >
+                        <i className="fa-solid fa-syringe"></i> Enregistrer l'acte
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <div className="vax-card-footer">
-                 <button 
-  disabled={!isToday(rdv.date) || childData.vaccinsEnRetard.length > 0}
-  onClick={() => { setSelectedVaccin({ id: rdv.vaccin_id, nom: rdv.titre }); setModalError(''); setShowVaccinateModal(true); }} 
-  className={`btn-vax-action ${isToday(rdv.date) && childData.vaccinsEnRetard.length === 0 ? 'btn-execute-direct' : 'btn-action-disabled'}`}
-  title={
-    childData.vaccinsEnRetard.length > 0 
-      ? "Action bloquée : Traitez d'abord les vaccins en retard de l'enfant" 
-      : !isToday(rdv.date) 
-        ? "L'enregistrement n'est disponible que le jour prévu du rendez-vous" 
-        : ""
-  }
->
-  <i className="fa-solid fa-syringe"></i> Enregistrer l'acte
-</button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>
 
-      {/* SECTION 3 : HISTORIQUE DES VACCINS REÇUS */}
+      {/* ── SECTION 3 : HISTORIQUE ─────────────────────────────── */}
       <section className="dashboard-section">
         <div className="section-header">
           <h2><i className="fa-solid fa-circle-check text-success"></i> Historique des vaccins reçus</h2>
         </div>
+
         {childData.historique.length === 0 ? (
           <div className="vax-empty-state state-warning">
             <div className="empty-icon-wrapper"><i className="fa-solid fa-folder-open"></i></div>
@@ -362,7 +428,9 @@ const isToday = (dateString) => {
                   <p className="vax-date-info">Administré le <strong>{item.date}</strong></p>
                 </div>
                 <div className="vax-card-footer flex-end-footer">
-                  <span className="agent-signature-text"><i className="fa-solid fa-user-md"></i> {item.agent}</span>
+                  <span className="agent-signature-text">
+                    <i className="fa-solid fa-user-md"></i> {item.agent}
+                  </span>
                 </div>
               </div>
             ))}
@@ -370,9 +438,15 @@ const isToday = (dateString) => {
         )}
       </section>
 
-      {/* ==========================================
-          MODAL 1 : ACTE DE VACCINATION (AVEC LOT)
-          ========================================== */}
+      {/* ── FOOTER ─────────────────────────────────────────────── */}
+      <footer className="carnetvax-footer-legal">
+        <p>&copy; {new Date().getFullYear()} CarnetVax — Système National Numérique de Suivi Vaccinal Infantile.</p>
+        <p className="security-alert-text">
+          ⚠️ Accès sécurisé : Toute modification indue de ce carnet médical numérique engage la responsabilité juridique de l'agent connecté.
+        </p>
+      </footer>
+
+      {/* ── MODAL VACCINATION ──────────────────────────────────── */}
       {showVaccinateModal && (
         <div className="vax-modal-overlay">
           <div className="vax-modal-card">
@@ -383,17 +457,25 @@ const isToday = (dateString) => {
             <form onSubmit={handleVaccinateSubmit}>
               <div className="vax-modal-body">
                 <p className="modal-subtitle">Vaccin injecté : <strong>{selectedVaccin?.nom}</strong></p>
-                
-                {modalError && <div className="modal-error-box"><i className="fa-solid fa-circle-exclamation"></i> {modalError}</div>}
-                {modalSuccess && (<div className="modal-success-box"><i className="fa-solid fa-circle-check"></i> <span>{modalSuccess}</span></div>)}
+                {modalError && (
+                  <div className="modal-error-box">
+                    <i className="fa-solid fa-circle-exclamation"></i> {modalError}
+                  </div>
+                )}
+                {modalSuccess && (
+                  <div className="modal-success-box">
+                    <i className="fa-solid fa-circle-check"></i>
+                    <span>{modalSuccess}</span>
+                  </div>
+                )}
                 <div className="modal-input-group">
-                  <label>Numéro de Lot (Information obligatoire)</label>
-                  <input 
-                    type="text" 
-                    required 
-                    value={numLot} 
-                    onChange={(e) => setNumLot(e.target.value)} 
-                    placeholder="Ex: LN-2026-BCG-02"
+                  <label>Numéro de Lot (obligatoire)</label>
+                  <input
+                    type="text"
+                    required
+                    value={numLot}
+                    onChange={(e) => setNumLot(e.target.value)}
+                    placeholder="Entrez le numéro de lot"
                   />
                 </div>
               </div>
@@ -408,9 +490,7 @@ const isToday = (dateString) => {
         </div>
       )}
 
-      {/* ==========================================
-          MODAL 2 : PLANIFIER UN RENDEZ-VOUS (VALIDATION BACKEND CHRONOLOGIQUE)
-          ========================================== */}
+      {/* ── MODAL PROGRAMMATION ────────────────────────────────── */}
       {showScheduleModal && (
         <div className="vax-modal-overlay">
           <div className="vax-modal-card">
@@ -421,24 +501,28 @@ const isToday = (dateString) => {
             <form onSubmit={handleScheduleSubmit}>
               <div className="vax-modal-body">
                 <p className="modal-subtitle">Programmation : <strong>{selectedVaccin?.nom}</strong></p>
-                
                 {modalError && (
                   <div className="modal-error-box locked-warning">
-                    <i className="fa-solid fa-circle-xmark"></i> 
+                    <i className="fa-solid fa-circle-xmark"></i>
                     <div>
                       <strong>Blocage Chronologique :</strong>
                       <p>{modalError}</p>
                     </div>
                   </div>
                 )}
-                
+                {modalSuccess && (
+                  <div className="modal-success-box">
+                    <i className="fa-solid fa-circle-check"></i>
+                    <div><p>{modalSuccess}</p></div>
+                  </div>
+                )}
                 <div className="modal-input-group">
                   <label>Date retenue pour le rattrapage</label>
-                  <input 
-                    type="date" 
-                    required 
-                    value={dateRattrapage} 
-                    onChange={(e) => setDateRattrapage(e.target.value)} 
+                  <input
+                    type="date"
+                    required
+                    value={dateRattrapage}
+                    onChange={(e) => setDateRattrapage(e.target.value)}
                   />
                 </div>
               </div>

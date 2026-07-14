@@ -59,7 +59,7 @@ const FormulaireEnfant = () => {
       const response=await axios.post('http://localhost:8000/api/...',formData,{
   headers: {
     'Authorization': `Bearer ${token}`,
-  })
+  }});
 
       if (data.succes) {
         setSuccessMessage("Formulaire soumis avec succès !");

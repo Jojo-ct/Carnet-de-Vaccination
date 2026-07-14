@@ -1,96 +1,136 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import './RoleSelectionPage.css'; // Importation de votre nouveau fichier CSS !
+import './RoleSelectionPage.css';
 
 export default function RoleSelectionPage() {
   const navigate = useNavigate();
+  const [hovered, setHovered] = useState(null);
 
   const roles = [
     {
       id: 'agent',
       title: 'Agent Vaccinateur',
-      description: 'Accéder au suivi des enfants, enregistrer les vaccinations en temps réel et planifier les séances de rattrapage.',
+      subtitle: 'Terrain & Clinique',
+      description: 'Enregistrer les nouveau-nés, valider les actes de vaccination et planifier les séances de rattrapage.',
       icon: 'fa-solid fa-syringe',
-      color: '#1a73e8',
-      bgLight: '#e8f0fe',
-      targetRoute: '/login/agent_vaccinateur'
+      colorKey: 'green',
+      targetRoute: '/login/agent_vaccinateur',
+      features: [
+        { label: 'Enregistrement des enfants', icon: 'fa-solid fa-baby' },
+        { label: 'Actes de vaccination', icon: 'fa-solid fa-shield-virus' },
+        { label: 'Planification de rattrapage', icon: 'fa-solid fa-calendar-plus' },
+      ],
     },
     {
       id: 'superviseur',
-      title: 'Superviseur Centre / PEV',
-      description: 'Piloter les indicateurs de couverture vaccinale du centre, suivre l\'état des stocks de vaccins et encadrer les équipes.',
+      title: 'Superviseur',
+      subtitle: 'Gestion par Commune',
+      description: 'Piloter les indicateurs de couverture vaccinale, surveiller les stocks et encadrer les équipes.',
       icon: 'fa-solid fa-chart-line',
-      color: '#137333',
-      bgLight: '#e6f4ea',
-      targetRoute: '/login/superviseur'
+      colorKey: 'blue',
+      targetRoute: '/login/superviseur',
+      features: [
+        { label: 'Taux de couverture', icon: 'fa-solid fa-chart-pie' },
+        { label: 'État des stocks', icon: 'fa-solid fa-boxes-stacked' },
+        { label: 'Activité des agents', icon: 'fa-solid fa-users' },
+      ],
     },
     {
       id: 'parent',
       title: 'Espace Parent',
-      description: 'Suivre la situation vaccinale de vos enfants à distance, consulter l\'historique et gérer vos alertes de relance SMS.',
+      subtitle: 'Suivi Familial',
+      description: 'Consulter le carnet vaccinal de vos enfants, afficher le QR Code officiel et gérer vos rappels SMS.',
       icon: 'fa-solid fa-children',
-      color: '#b06000',
-      bgLight: '#fef7e0',
-      targetRoute: '/login/parent'
-    }
+      colorKey: 'amber',
+      targetRoute: '/login/parent',
+      features: [
+        { label: 'Carnet vaccinal en ligne', icon: 'fa-solid fa-book-medical' },
+        { label: 'QR Code officiel', icon: 'fa-solid fa-qrcode' },
+        { label: 'Rappels par SMS', icon: 'fa-solid fa-bell' },
+      ],
+    },
   ];
 
   return (
-    <div className="role-selection-container">
-      <div className="role-selection-wrapper">
-        
-        {/* En-tête de la plateforme */}
-        <header className="role-selection-header">
-          <div className="role-logo-container">
-            <i className="fa-solid fa-shield-halved role-logo-icon"></i>
-            <h1 className="role-logo-text">SinoVacc</h1>
+    <div className="rs-page">
+
+      <header className="rs-header">
+        <div className="rs-logo">
+          <div className="rs-logo-emblem">
+            <i className="fa-solid fa-shield-halved"></i>
           </div>
-          <p className="role-selection-subtitle">
-            Système National de Suivi et de Rappel Vaccinal du PEV
+          <div className="rs-logo-text">
+            <span className="rs-logo-name">CarnetVax</span>
+            <span className="rs-logo-tagline">Ministère de la Santé · République du Bénin</span>
+          </div>
+        </div>
+        <div className="rs-header-badge">
+          <i className="fa-solid fa-lock"></i>
+          Accès sécurisé
+        </div>
+      </header>
+
+      <main className="rs-main">
+        <section className="rs-intro">
+          <p className="rs-intro-eyebrow">Programme Élargi de Vaccination</p>
+          <h1 className="rs-intro-title">Bienvenue sur CarnetVax</h1>
+          <p className="rs-intro-sub">
+            Sélectionnez votre profil pour accéder à votre espace personnalisé.
           </p>
-        </header>
+        </section>
 
-        {/* Grille des Rôles */}
-        <main className="roles-grid">
+        <div className="rs-grid">
           {roles.map((role) => (
-            <div 
-              key={role.id} 
-              className="role-card"
+            <button
+              key={role.id}
+              className={`rs-card rs-card--${role.colorKey} ${hovered === role.id ? 'rs-card--active' : ''}`}
               onClick={() => navigate(role.targetRoute)}
-              // On garde ces deux écouteurs uniquement pour la couleur dynamique de la bordure
-              onMouseEnter={(e) => e.currentTarget.style.borderColor = role.color}
-              onMouseLeave={(e) => e.currentTarget.style.borderColor = '#e5e7eb'}
+              onMouseEnter={() => setHovered(role.id)}
+              onMouseLeave={() => setHovered(null)}
+              aria-label={`Accéder à l'espace ${role.title}`}
             >
-              {/* Icône avec couleurs dynamiques injectées */}
-              <div 
-                className="role-icon-container" 
-                style={{ backgroundColor: role.bgLight, color: role.color }}
-              >
-                <i className={role.icon}></i>
+              {/* En-tête colorée de la carte */}
+              <div className="rs-card-header">
+                <div className="rs-card-icon">
+                  <i className={role.icon}></i>
+                </div>
+                <div className="rs-card-heading">
+                  <span className="rs-card-eyebrow">{role.subtitle}</span>
+                  <h2 className="rs-card-title">{role.title}</h2>
+                </div>
               </div>
 
-              {/* Contenu textuel */}
-              <div className="role-card-body">
-                <h2 className="role-card-title">{role.title}</h2>
-                <p className="role-card-description">{role.description}</p>
-              </div>
+              {/* Corps blanc */}
+              <div className="rs-card-body">
+                <p className="rs-card-desc">{role.description}</p>
 
-              {/* Pied de la carte */}
-              <div className="role-card-footer">
-                <span className="role-action-text" style={{ color: role.color }}>
-                  Ouvrir la session <i className="fa-solid fa-arrow-right"></i>
-                </span>
+                <ul className="rs-card-features">
+                  {role.features.map((f, i) => (
+                    <li key={i} className="rs-card-feature">
+                      <i className={f.icon} aria-hidden="true"></i>
+                      <span>{f.label}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="rs-card-action">
+                  <span>Ouvrir la session</span>
+                  <i className="fa-solid fa-arrow-right rs-card-arrow"></i>
+                </div>
               </div>
-            </div>
+            </button>
           ))}
-        </main>
+        </div>
+      </main>
 
-        {/* Pied de page */}
-        <footer className="role-selection-footer">
-          <p>© 2026 Programme Élargi de Vaccination (PEV) - Tous droits réservés.</p>
-        </footer>
+      <footer className="rs-footer">
+        <p>© {new Date().getFullYear()} CarnetVax — Programme Élargi de Vaccination (PEV)</p>
+        <p className="rs-footer-sub">Données de santé protégées · Accès restreint aux agents habilités</p>
+      </footer>
 
-      </div>
     </div>
   );
 }
+
+
+

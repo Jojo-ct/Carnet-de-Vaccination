@@ -1,9 +1,13 @@
+from urllib import request
+import redis
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
 from django.shortcuts import render
 from django.shortcuts import render
 from django.http import JsonResponse
 import json
 from .models import Vaccin,Vaccination,RendezVous
-from users.models import Enfant,Agents
+from users.models import Enfant,Agents,Parent,Stock,Rappel,Centre,JournalAudit
 from django.core import signing
 from django.views.decorators.csrf import csrf_exempt
 from ulid import ULID
@@ -11,7 +15,7 @@ import qrcode
 from io import BytesIO
 from django.core.files import File
 from PIL import Image
-from .functions import age,date_rendez_vous
+from .functions import age,date_rendez_vous,dossier_enfant
 from datetime import date,timedelta
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -144,201 +148,131 @@ def ajouter_rendez_vous(request,id):
 @require_GET
 
 def espace_vaccinal_enfant_view(request, id_child):
-    # 1. Récupérer l'enfant ou renvoyer un 404
+      
     enfant = get_object_or_404(Enfant, id=id_child)
-    parent = enfant.parent
-    
-    # 2. Calculer l'âge en mois
+    parent=enfant.parent
+    vaccins_en_retard,historique_data,prochains_rdv_data=dossier_enfant(enfant.parent_id,id_child)
+
     aujourd_hui = timezone.now().date()
     difference_jours = (aujourd_hui - enfant.date_naissance).days
     age_en_mois = round(difference_jours / 30.4375)
-    
-    # 3. Récupérer l'historique des vaccinations effectuées
-    # (choices are: enfant, vaccin, agent) -> au singulier !
-    vaccinations_effectuees = Vaccination.objects.filter(enfant=enfant).select_related('vaccin', 'agent')
-    
-    historique_data = []
-    id_vaccins_faits = set()
-    
-    if vaccinations_effectuees.exists():
-        for v in vaccinations_effectuees:
-            if v.vaccin: # Sécurité
-                id_vaccins_faits.add(v.vaccin.id)
-                
-                nom_agent = "Agent PEV"
-                centre_agent = "Centre de Santé"
-                if v.agent:
-                    nom_agent = f"{v.agent.firstname} {v.agent.lastname}"
-                    if getattr(v.agent, 'centre', None): # Sécurité si l'agent n'a pas de centre
-                        centre_agent = v.agent.centre.nom
 
-                historique_data.append({
-                    "id": v.id,
-                    "nom": v.vaccin.nom,
-                    "date": v.date_administration.strftime('%d/%m/%Y') if v.date_administration else "N/A",
-                    "agent": nom_agent,
-                    "centre": centre_agent
-                })
-
-    # 4. Récupérer les rendez-vous existants
-    rdv_programmes = RendezVous.objects.filter(enfant=enfant,date_programmee__gte=date.today()).select_related('vaccin')
-    dict_rdv_existants = {rdv.vaccin.id: rdv.date_programmee for rdv in rdv_programmes if rdv.vaccin}
-    id_vaccins_planifies = set(dict_rdv_existants.keys())
-
-    prochains_rdv_data = []
-    for rdv in rdv_programmes:
-        if rdv.vaccin and rdv.vaccin.id not in id_vaccins_faits:
-            prochains_rdv_data.append({
-                "id": rdv.id,
-                "vaccin_id": rdv.vaccin.id,
-                "date": rdv.date_programmee.strftime('%d/%m/%Y') if rdv.date_programmee else "N/A",
-                "_date_obj": rdv.date_programmee,
-                "titre": rdv.vaccin.nom,
-                "desc": f"Planifié. Voie d'administration : {rdv.vaccin.voie_administration}."
-            })
-
-    # 5. Déterminer les vaccins en retard et valider l'ordre chronologique
-    tous_les_vaccins = list(Vaccin.objects.all())
-    vaccins_en_retard = []
-    
-    for vaccin in tous_les_vaccins:
-        if vaccin.id not in id_vaccins_faits:
-            date_limite_theorique = enfant.date_naissance + datetime.timedelta(days=vaccin.age_cible)
-            
-            if date_limite_theorique < aujourd_hui:
-                # L'enfant est en retard
-                jours_retard = (aujourd_hui - date_limite_theorique).days
-                tag_design = "tag-critical" if jours_retard > 30 else "tag-warning"
-                
-                rdv_date = dict_rdv_existants.get(vaccin.id)
-                rendez_vous_programme = rdv_date.strftime('%d/%m/%Y') if rdv_date else None
-                
-                # --- LOGIQUE CHRONOLOGIQUE STRICTE ---
-                peut_etre_programme = True
-                peut_vacciner = True
-                
-                # On vérifie tous les vaccins qui auraient dû être faits AVANT celui-ci
-                for autre_vaccin in tous_les_vaccins:
-                    if autre_vaccin.age_cible < vaccin.age_cible:
-                        if autre_vaccin.id not in id_vaccins_planifies and autre_vaccin.id not in id_vaccins_faits:
-                            peut_etre_programme = False
-                            break
-                            
-                for autre_vaccin in tous_les_vaccins:
-                    if autre_vaccin.age_cible < vaccin.age_cible:
-                        if autre_vaccin.id not in id_vaccins_faits:
-                            peut_vacciner = False
-                            break
-                            
-                # CORRECTION : Utilisation de la variable 'aujourd_hui' globale pour éviter les conflits d'import date
-                if rdv_date:
-                    if rdv_date < aujourd_hui:
-                        rendez_vous_programme = None # Correction faute de frappe sur le nom de variable
-                # --------------------------------------
-
-                vaccins_en_retard.append({
-                    "id": vaccin.id,
-                    "nom": vaccin.nom,
-                    "echeance": date_limite_theorique.strftime('%d/%m/%Y'),
-                    "_date_obj": date_limite_theorique,
-                    "dose": f"Cible : {vaccin.age_cible}j",
-                    "tag": tag_design,
-                    "rendez_vous_programme": rendez_vous_programme,
-                    "peut_vacciner": peut_vacciner,
-                    "peut_etre_programme": peut_etre_programme
-                })
-            else:
-                # Échéance future
-                if vaccin.id not in id_vaccins_planifies:
-                    prochains_rdv_data.append({
-                        "id": f"sug-{vaccin.id}",
-                        "vaccin_id": vaccin.id,
-                        "date": date_limite_theorique.strftime('%d/%m/%Y'),
-                        "_date_obj": date_limite_theorique,
-                        "titre": vaccin.nom,
-                        "desc": f"Âge cible : {vaccin.age_cible} jours"
-                    })
-
-    # Tri chronologique des prochains rendez-vous
-    prochains_rdv_data.sort(key=lambda x: x['_date_obj'])
-    for rdv in prochains_rdv_data:
-        rdv.pop('_date_obj', None)
-        
-    vaccins_en_retard.sort(key=lambda x: x['_date_obj'])
-    for v in vaccins_en_retard:
-        v.pop('_date_obj', None) # CORRECTION : Remplacement de 'rdv' par 'v' pour cibler la bonne variable de boucle
-
-    # 6. Construction de la réponse finale avec protections 'NoneType' pour les parents
+    # ── 6. Réponse ────────────────────────────────────────────────
     json_output = {
-        "id": enfant.id,
-        "nom": f"{enfant.firstname} {enfant.lastname}".upper(),
+        "id":            enfant.id,
+        "nom":           f"{enfant.firstname} {enfant.lastname}".upper(),
         "dateNaissance": enfant.date_naissance.strftime('%d/%m/%Y'),
-        "age": f"{age_en_mois} mois",
-        "sexe": "Garçon (M)" if enfant.sexe.upper() in ['M', 'MASCULIN'] else "Fille (F)",
+        "age":           f"{age_en_mois} mois",
+        "sexe":          "Garçon (M)" if enfant.sexe.upper() in ['M', 'MASCULIN'] else "Fille (F)",
+        "qrCodeUrl":     enfant.qr_code.url,
         "parents": {
-            "mere": { 
-                "nom": parent.fullname_mum if parent else "Non renseigné", 
-                "tel": parent.phone_number_mum if parent else "Non renseigné" 
+            "mere": {
+                "nom": parent.fullname_mum if parent else "Non renseigné",
+                "tel": parent.phone_number_mum if parent else "Non renseigné",
             },
-            "pere": { 
-                "nom": parent.fullname_dad if parent else "Non renseigné", 
-                "tel": parent.phone_number_dad if parent else "Non renseigné" 
+            "pere": {
+                "nom": parent.fullname_dad if parent else "Non renseigné",
+                "tel": parent.phone_number_dad if parent else "Non renseigné",
             },
-            "adresse": parent.adresse if parent else "Non renseignée"
+            "adresse": parent.adresse if parent else "Non renseignée",
         },
         "vaccinsEnRetard": vaccins_en_retard,
-        "prochainsRDV": prochains_rdv_data,
-        "historique": historique_data
+        "prochainsRDV":    prochains_rdv_data,
+        "historique":      historique_data,
     }
 
     return JsonResponse(json_output, safe=False, status=200)
 
 
+# ── Fonctions utilitaires ──────────────────────────────────────────
+
+def _nom_dose(dose):
+    return f'{dose.nom} (dose {dose.dosage})' if dose.dosage else dose.nom
+
+
+def _check_priorite(dose, tous_les_vaccins, id_vaccins_faits, id_vaccins_planifies):
+    """
+    Retourne (peut_etre_programme, peut_vacciner) selon la logique chronologique.
+    """
+    peut_etre_programme = True
+    peut_vacciner       = True
+
+    for autre in tous_les_vaccins:
+        if autre.age_cible < dose.age_cible:
+            if autre.id not in id_vaccins_faits and autre.id not in id_vaccins_planifies:
+                peut_etre_programme = False
+                break
+
+    for autre in tous_les_vaccins:
+        if autre.age_cible < dose.age_cible:
+            if autre.id not in id_vaccins_faits and autre.id not in id_vaccins_planifies:
+                peut_vacciner = False
+                break
+
+    return peut_etre_programme, peut_vacciner
+
 @csrf_exempt
 @require_POST
-def programmer_rendez_vous_view(request):
-    try:
-        # 1. Charger et extraire les données du JSON envoyé par React
-        data = json.loads(request.body)
-        id_enfant = data.get('enfant_id')
-        id_vaccin = data.get('vaccin_id')
-        date_str = data.get('date_programmee')
+def programmer_rendez_vous_view(request, id_child):
+        auth_header = request.headers.get('Authorization')
+    
+        if auth_header and auth_header.startswith('Bearer '):
+            # On sépare "Bearer" du token lui-même
+            token = auth_header.split(' ')[1]
+        else:
+            return JsonResponse({"error":"Token introuvable"})
+        try:
+          data_token = signing.loads(token, max_age=100000) # Expire après 15 min
+        except signing.SignatureExpired:
+            return JsonResponse({"error":"Token expiré"})
+        except signing.BadSignature:
+            return JsonResponse({"error":"Token invalide"})
+        try:
+           data = json.loads(request.body)
+        except json.JSONDecodeError:
+          return JsonResponse({"error": "Le corps de la requête doit être un JSON valide."}, status=400)
+        id_vaccin    = data.get('vaccin_id')
+        date_str     = data.get('date_programmee')
+        agent=get_object_or_404(Agents,matricule=data_token.get('matricule'))
 
-        if not all([id_enfant, id_vaccin, date_str]):
+        if not all([id_child, id_vaccin, date_str]):
             return JsonResponse({"error": "Données incomplètes (enfant_id, vaccin_id et date_programmee requis)."}, status=400)
 
-        # 2. Vérifier l'existence des objets en BDD
-        enfant = get_object_or_404(Enfant, id=id_enfant)
-        vaccin = get_object_or_404(Vaccin, id=id_vaccin)
+        enfant       = get_object_or_404(Enfant, id=id_child)
+        vaccin       = get_object_or_404(Vaccin, id=id_vaccin)
         date_choisie = parse_date(date_str)
 
         if not date_choisie:
             return JsonResponse({"error": "Format de date invalide. Utilisez YYYY-MM-DD."}, status=400)
 
-        # 3. Sécurité contre les doublons
-        deja_planifie = RendezVous.objects.filter(enfant=enfant, vaccin=vaccin).exists()
-        if deja_planifie:
+        # 1. La date doit être strictement dans le futur
+        if date_choisie <= date.today():
+            return JsonResponse({"error": "La date du rendez-vous doit être postérieure à aujourd'hui."}, status=400)
+
+        # 2. Pas de doublon
+        if RendezVous.objects.filter(enfant=enfant, vaccin=vaccin, date_programmee__gte=date.today()).exists():
             return JsonResponse({"error": f"Un rendez-vous existe déjà pour le vaccin {vaccin.nom}."}, status=400)
 
-        # 4. Création du rendez-vous de rattrapage
+
+        # 5. Création du rendez-vous
         rendez_vous = RendezVous.objects.create(
             enfant=enfant,
             vaccin=vaccin,
             date_programmee=date_choisie,
         )
-
-        # C'est ici que votre système de tâche de fond (ex: Celery ou autre) 
-        # déclenchera la programmation du SMS en utilisant enfant.parent.phone_number_mum...
+        Rappel.objects.create(enfant=enfant,type="rattrapage",is_read=False,content=f"Pour votre enfant {enfant.firstname} {enfant.lastname}, un rendez-vous de rattrapage a été programmé pour le vaccin {vaccin.nom} le {date_choisie.strftime('%d/%m/%Y')}.")
+        JournalAudit.objects.create(
+                            agent=agent,
+                            action='rattrapage',
+                            description=f"Rattrapage programmé pour {enfant.firstname} {enfant.lastname} — Vaccin : {vaccin.nom}",
+                            objet_id=str(enfant.id),
+                            adresse_ip=request.META.get('REMOTE_ADDR'),
+                        )
 
         return JsonResponse({
             "message": "Rendez-vous enregistré avec succès",
             "rdv_id": rendez_vous.id
         }, status=201)
-
-    except json.JSONDecodeError:
-        return JsonResponse({"error": "Le corps de la requête doit être un JSON valide."}, status=400)
-    except Exception as e:
-        return JsonResponse({"error": f"Erreur interne du serveur : {str(e)}"}, status=500)
 
 @csrf_exempt
 def vacciner(request,id_child):
@@ -350,7 +284,7 @@ def vacciner(request,id_child):
     else:
          return JsonResponse({"error":"Token introuvable"})
     try:
-      data_token = signing.loads(token, max_age=900) # Expire après 15 min
+      data_token = signing.loads(token, max_age=100000) # Expire après 15 min
     except signing.SignatureExpired:
         return JsonResponse({"error":"Token expiré"})
     except signing.BadSignature:
@@ -366,12 +300,89 @@ def vacciner(request,id_child):
     if "numero_lot" not in data:
         return JsonResponse({"error":"Le numéro de lot doit être renseigné"})
     vaccin_id=data.get("vaccin_id")
-    numero_lot=data.get("numero_lot")
-    if numero_lot.strip() == "":
+    numero_lot=data.get("numero_lot","").strip()
+    if numero_lot == "":
          return JsonResponse({"error":"Le numéro de lot doit être renseigné"})
+    if len(numero_lot) < 4:
+       return JsonResponse({"error": "Le numéro de lot semble invalide (trop court)."})
     vaccin=Vaccin.objects.get(id=vaccin_id)
     enfant=Enfant.objects.get(id=id_child)
+    received=Vaccination.objects.filter(enfant=enfant,vaccin=vaccin).exists()
+    if received:
+        return JsonResponse({"error":"Ce vaccin a déjà été administré à cet enfant"})
+    stock = Stock.objects.filter(centre=agent.centre, vaccin=vaccin).first()
+    if not stock or stock.qté_stock == 0:
+      return JsonResponse({"error": "Le stock de vaccin est vide"})
     Vaccination.objects.create(enfant=enfant,vaccin=vaccin,agent=agent,lot=numero_lot)
+    stock.qté_stock-=1
+    stock.save()
+    Rappel.objects.create(enfant=enfant,type="vaccination",is_read=False,content=f"Votre enfant {enfant.firstname} {enfant.lastname} a reçu le vaccin {vaccin.nom} {vaccin.dosage if vaccin.dosage else ""}) aujourd'hui.")
+    stock=Stock.objects.filter(centre=agent.centre,vaccin=vaccin).first()
+    r = redis.Redis(host='127.0.0.1', port=6379, db=0)
+    flux_key = f"flux_activites_dashboard_centre_{agent.centre.id}"
+    notification_text = f"👶 Nouvel enfant vacciné : <b>{enfant.firstname} {enfant.lastname}</b> ({enfant.commune})"
+    event_data = {
+            "type": "vaccination",
+            "text": notification_text,
+            "time": datetime.datetime.now().strftime("%d/%m/%Y %H:%M")
+        }
+    r.lpush(flux_key, json.dumps(event_data))
+    r.ltrim(flux_key, 0, 9) # On garde les 10 derniers événements
+    channel_layer=get_channel_layer()
+    async_to_sync(channel_layer.group_send)(
+           f"dashboard_centre_{agent.centre.id}",
+           {"type":"update_dashboard_data"}
+        )
+    JournalAudit.objects.create(
+                            agent=agent,
+                            action='vaccination',
+                            description=f"Vaccination de {enfant.firstname} {enfant.lastname} — Vaccin : {vaccin.nom} — Lot : {numero_lot}",
+                            objet_id=str(enfant.id),
+                            adresse_ip=request.META.get('REMOTE_ADDR'),
+                        )
     return JsonResponse({"success":"Vaccin administré"})
 
+@require_GET
+
+def espace_parent(request):
+    auth_header = request.headers.get('Authorization')
     
+    if auth_header and auth_header.startswith('Bearer '):
+        # On sépare "Bearer" du token lui-même
+        token = auth_header.split(' ')[1]
+    else:
+         return JsonResponse({"error":"Token introuvable"})
+    try:
+      data_token = signing.loads(token, max_age=900) # Expire après 15 min
+    except signing.SignatureExpired:
+        return JsonResponse({"error":"Token expiré"})
+    except signing.BadSignature:
+        return JsonResponse({"error":"Token invalide"})
+    
+    parent_id=data_token.get("parent_id")
+    is_mum=data_token.get("is_mum")
+    parent=Parent.objects.get(id=parent_id)
+    enfants=parent.enfant_set.all()
+    liste_enfants=[]
+    for enfant in enfants:
+        retards,historique,prochains_rdv_data=dossier_enfant(parent_id,enfant.id)
+        calendrier = {}
+        for rdv in prochains_rdv_data:
+            rdv.pop('_date_obj', None)
+            date_rdv = rdv["date"]
+            titre    = rdv["titre"]
+            if date_rdv is None:
+                continue  # on n'ajoute pas au calendrier les doses sans date
+            if date_rdv not in calendrier:
+                calendrier[date_rdv] = [titre]
+            elif titre not in calendrier[date_rdv]:
+                calendrier[date_rdv].append(titre)
+        premiere_cle, premiere_valeur = next(iter(calendrier.items()))
+        titre=".".join(premiere_valeur)
+        prochain_rdv = {"date":premiere_cle,"titre":titre}
+        liste_enfants.append({"id":enfant.id,"firstname":enfant.firstname,"lastname":enfant.lastname,"sexe":enfant.sexe,
+                                      "date_naissance":enfant.date_naissance,"prochain_rdv":prochain_rdv,"qrcode_url":enfant.qr_code.url,"retards":retards,
+                                      "historique":historique,"calendrier":calendrier})
+    infos={"nom_parent":parent.fullname_mum if is_mum else parent.fullname_dad,"tel_parent":parent.phone_number_mum if is_mum else parent.phone_number_dad,
+           "adresse":parent.adresse,"enfants":liste_enfants}
+    return JsonResponse(infos)

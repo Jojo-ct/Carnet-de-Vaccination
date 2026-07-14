@@ -1,167 +1,501 @@
-.login-container {
+/* ═══════════════════════════════════════════════════════════════════
+   CarnetVax — Page de Connexion
+   Split-screen raffiné · Couleur dynamique selon le rôle
+   ═══════════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --font-display: 'Lora', Georgia, serif;
+  --font-body:    'DM Sans', system-ui, sans-serif;
+
+  /* Vert — Agent */
+  --green-950: #061a0f;
+  --green-900: #0d3320;
+  --green-800: #144d30;
+  --green-700: #1a6640;
+  --green-500: #2e9e5e;
+  --green-300: #7dd4a8;
+  --green-100: #d0f0e2;
+  --green-50:  #edf8f2;
+
+  /* Bleu — Superviseur */
+  --blue-950: #05142b;
+  --blue-900: #0a2447;
+  --blue-800: #0f3460;
+  --blue-700: #154f8a;
+  --blue-500: #2280d2;
+  --blue-300: #76b8ea;
+  --blue-100: #cce4f8;
+  --blue-50:  #e8f3fd;
+
+  /* Ambre — Parent */
+  --amber-950: #1e0f02;
+  --amber-900: #3d2005;
+  --amber-800: #5c330a;
+  --amber-700: #7a4410;
+  --amber-500: #c47420;
+  --amber-300: #e8b06a;
+  --amber-100: #fde8c4;
+  --amber-50:  #fdf5e8;
+
+  /* Neutres */
+  --neutral-900: #111827;
+  --neutral-700: #374151;
+  --neutral-500: #6b7280;
+  --neutral-400: #9ca3af;
+  --neutral-200: #e5e7eb;
+  --neutral-100: #f3f4f6;
+  --neutral-50:  #f9fafb;
+  --white: #ffffff;
+
+  --radius-sm:  4px;
+  --radius-md:  10px;
+  --radius-lg:  16px;
+  --radius-xl:  24px;
+  --transition: 200ms ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--neutral-100);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   LAYOUT SPLIT
+   ═══════════════════════════════════════════════════════════════════ */
+.lp-page {
+  display: flex;
   min-height: 100vh;
-  width: 100vw;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PANNEAU GAUCHE — coloré selon le rôle
+   ═══════════════════════════════════════════════════════════════════ */
+.lp-panel {
+  position: relative;
+  width: 42%;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Couleurs de fond par rôle */
+.lp-page--green .lp-panel  { background: var(--green-900); }
+.lp-page--blue  .lp-panel  { background: var(--blue-900);  }
+.lp-page--amber .lp-panel  { background: var(--amber-900); }
+
+/* ── Déco géométrique ── */
+.lp-panel-geo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.lp-geo-circle {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.07);
+}
+.lp-geo-circle--1 { width: 480px; height: 480px; top: -160px; right: -160px; }
+.lp-geo-circle--2 { width: 320px; height: 320px; bottom: 60px; left: -120px; border-color: rgba(255,255,255,0.05); }
+.lp-geo-circle--3 { width: 180px; height: 180px; top: 50%; left: 50%; transform: translate(-50%,-50%); border-color: rgba(255,255,255,0.04); }
+
+.lp-geo-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* ── Contenu panneau ── */
+.lp-panel-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 40px 44px;
+}
+
+/* Brand */
+.lp-panel-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.lp-brand-emblem {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.18);
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #f4f6f9;
-  padding: 20px;
-  box-sizing: border-box;
-  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 20px;
+  color: var(--white);
+  flex-shrink: 0;
 }
 
-.login-card {
-  background-color: #ffffff;
-  border-radius: 24px;
-  padding: 40px;
-  width: 100%;
-  max-width: 450px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-  border: 1px solid #e5e7eb;
-  position: relative;
-  box-sizing: border-box;
+.lp-brand-name {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--white);
+  line-height: 1.2;
+}
+.lp-brand-sub {
+  font-size: 11px;
+  color: rgba(255,255,255,0.45);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
 }
 
-/* Bouton Retour */
-.back-portal-btn {
-  background: none;
-  border: none;
-  color: #6b7280;
-  font-size: 0.9rem;
-  font-weight: 500;
-  cursor: pointer;
+/* Hero */
+.lp-panel-hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 48px 0 32px;
+}
+
+.lp-hero-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-lg);
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.15);
   display: flex;
   align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  color: var(--white);
+  margin-bottom: 24px;
+}
+
+.lp-hero-title {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 600;
+  color: var(--white);
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+
+.lp-hero-pitch {
+  font-size: 14px;
+  line-height: 1.75;
+  color: rgba(255,255,255,0.60);
+  max-width: 320px;
+}
+
+/* Tags */
+.lp-panel-tags {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  padding: 0;
-  margin-bottom: 30px;
-  transition: color 0.2s ease;
-}
-
-.back-portal-btn:hover {
-  color: #1f2937;
-}
-
-/* En-tête */
-.login-header {
-  text-align: center;
   margin-bottom: 32px;
 }
 
-.login-role-badge {
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
+.lp-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.65);
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  padding: 5px 12px;
+  border-radius: 20px;
+}
+
+.lp-tag i { font-size: 11px; }
+
+/* Footer panneau */
+.lp-panel-footer {
+  font-size: 11px;
+  color: rgba(255,255,255,0.28);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding-top: 20px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PANNEAU DROIT — formulaire
+   ═══════════════════════════════════════════════════════════════════ */
+.lp-form-side {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 16px auto;
+  background: var(--white);
+  padding: 40px 32px;
 }
 
-.login-role-badge i {
-  font-size: 1.6rem;
+.lp-form-card {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
 }
 
-.login-header h2 {
-  font-size: 1.6rem;
-  color: #111827;
-  margin: 0 0 8px 0;
-  font-weight: 800;
+/* Bouton retour */
+.lp-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--neutral-500);
+  padding: 0;
+  transition: color var(--transition);
+  width: fit-content;
+}
+.lp-back-btn:hover { color: var(--neutral-900); }
+.lp-back-btn i { font-size: 12px; }
+
+/* Animation d'entrée */
+@keyframes lp-fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.lp-anim-in { animation: lp-fade-up 320ms ease both; }
+
+.lp-form-wrapper { display: flex; flex-direction: column; gap: 24px; }
+
+/* En-tête formulaire */
+.lp-form-title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--neutral-900);
+  margin-bottom: 6px;
+}
+.lp-form-sub {
+  font-size: 14px;
+  color: var(--neutral-500);
+  line-height: 1.6;
 }
 
-.login-header p {
-  font-size: 0.92rem;
-  color: #6b7280;
-  margin: 0;
-  line-height: 1.5;
-}
-
-/* Alerte Erreur */
-.login-error-alert {
-  background-color: #fee2e2;
-  border: 1px solid #fca5a5;
-  color: #b91c1c;
-  border-radius: 12px;
-  padding: 12px 16px;
-  font-size: 0.9rem;
-  margin-bottom: 24px;
+/* OTP icon */
+.lp-otp-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  background: var(--amber-50);
+  border: 1px solid var(--amber-100);
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  font-size: 24px;
+  color: var(--amber-700);
 }
 
-/* Formulaire et Champs */
-.login-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.form-field {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.form-field label {
-  font-size: 0.88rem;
+.lp-phone-highlight {
+  color: var(--neutral-900);
   font-weight: 600;
-  color: #374151;
 }
 
-.input-with-icon {
+/* Alertes */
+.lp-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.lp-alert i { margin-top: 1px; flex-shrink: 0; }
+
+.lp-alert--error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+.lp-alert--success {
+  background: var(--green-50);
+  border: 1px solid var(--green-100);
+  color: var(--green-800);
+}
+
+/* Formulaire */
+.lp-form { display: flex; flex-direction: column; gap: 18px; }
+
+.lp-field { display: flex; flex-direction: column; gap: 7px; }
+
+.lp-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--neutral-700);
+}
+
+/* Input avec icône */
+.lp-input-wrap {
   position: relative;
   display: flex;
   align-items: center;
 }
 
-.input-with-icon i {
+.lp-input-icon {
   position: absolute;
-  left: 16px;
-  color: #9ca3af;
-  font-size: 1.1rem;
+  left: 14px;
+  font-size: 14px;
+  color: var(--neutral-400);
+  pointer-events: none;
 }
 
-.input-with-icon input {
+.lp-input {
   width: 100%;
-  padding: 14px 16px 14px 46px;
-  font-size: 1rem;
-  border-radius: 12px;
-  border: 2px solid #e5e7eb;
-  background-color: #f9fafb;
-  box-sizing: border-box;
-  transition: all 0.2s ease;
-  color: #111827;
-}
-
-.input-with-icon input:focus {
+  height: 48px;
+  padding: 0 44px 0 14px;
+  background: var(--neutral-50);
+  border: 1px solid var(--neutral-200);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--neutral-900);
   outline: none;
-  background-color: #ffffff;
-  border-color: currentColor; /* Magique : prend la couleur héritée du parent (la couleur du thème !) */
-  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.05);
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
 }
 
-/* Bouton de validation */
-.login-submit-btn {
-  border: none;
-  color: #ffffff;
-  padding: 14px;
-  border-radius: 12px;
-  font-size: 1rem;
+.lp-input:focus {
+  background: var(--white);
+  border-color: var(--neutral-400);
+  box-shadow: 0 0 0 3px rgba(0,0,0,0.05);
+}
+
+.lp-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* OTP spécial */
+.lp-input--otp {
+  letter-spacing: 6px;
+  font-size: 22px;
   font-weight: 600;
+  text-align: center;
+  padding: 0 16px;
+  height: 60px;
+  color: var(--neutral-900);
+}
+.lp-input--otp::placeholder { letter-spacing: 4px; font-size: 16px; color: var(--neutral-300); }
+
+/* Bouton œil */
+.lp-eye-btn {
+  position: absolute;
+  right: 14px;
+  background: none;
+  border: none;
   cursor: pointer;
-  margin-top: 10px;
-  transition: opacity 0.2s ease;
+  color: var(--neutral-400);
+  font-size: 15px;
+  padding: 4px;
+  transition: color var(--transition);
+}
+.lp-eye-btn:hover { color: var(--neutral-700); }
+
+/* Boutons submit */
+.lp-submit {
+  height: 50px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--white);
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 10px;
+  transition: opacity var(--transition), transform var(--transition);
+  margin-top: 4px;
+}
+.lp-submit:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+.lp-submit:active:not(:disabled) { transform: translateY(0); }
+.lp-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.lp-submit--green { background: var(--green-700); }
+.lp-submit--blue  { background: var(--blue-700);  }
+.lp-submit--amber { background: var(--amber-700); }
+
+/* Hint OTP parent */
+.lp-otp-hint {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--amber-700);
+  background: var(--amber-50);
+  border: 1px solid var(--amber-100);
+  border-radius: var(--radius-md);
+  padding: 11px 14px;
+}
+.lp-otp-hint i { font-size: 14px; flex-shrink: 0; }
+
+/* Renvoi OTP */
+.lp-resend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--neutral-500);
+  flex-wrap: wrap;
 }
 
-.login-submit-btn:hover {
-  opacity: 0.92;
+.lp-resend-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--amber-700);
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color var(--transition);
+}
+.lp-resend-btn:hover { color: var(--amber-900); }
+.lp-resend-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════════════════ */
+@media (max-width: 860px) {
+  .lp-page  { flex-direction: column; }
+  .lp-panel { width: 100%; min-height: 220px; }
+  .lp-panel-content { padding: 28px 28px 24px; }
+  .lp-panel-hero { padding: 24px 0 16px; flex: none; }
+  .lp-hero-title { font-size: 24px; }
+  .lp-hero-pitch { display: none; }
+  .lp-geo-circle--1 { width: 300px; height: 300px; top: -100px; right: -100px; }
+  .lp-form-side { padding: 32px 24px; }
 }
 
-.login-submit-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+@media (max-width: 480px) {
+  .lp-form-side { padding: 24px 16px; }
+  .lp-form-card { gap: 20px; }
+  .lp-hero-title { font-size: 20px; }
+  .lp-panel-tags { display: none; }
 }
+

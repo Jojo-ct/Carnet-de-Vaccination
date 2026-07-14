@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fortawesome/fontawesome-free": "^7.2.0",
     "axios": "^1.16.1",
     "jsqr": "^1.4.0",
     "react": "^19.2.6",
